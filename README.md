@@ -351,6 +351,10 @@ This repository mirrors the public registry. `node scripts/sync-registry.mjs --c
 Bug reports and suggestions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). For security issues, see
 [SECURITY.md](SECURITY.md).
 
+## Author
+
+CK-UI is created and maintained by Rachid Kabir (CodeKabir): https://www.codekabir.com/about
+
 ## License
 
 The components, styles, examples and scripts in this repository are licensed under the [MIT License](LICENSE). The
