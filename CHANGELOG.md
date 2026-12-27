@@ -3,6 +3,31 @@
 Notable changes to CK-UI's free components. The same release notes are on the
 [website](https://www.ck-ui.com/docs/getting-started/changelog).
 
+## 2026-12-27 — Kbd, Table, avatar groups and circular progress
+
+### Added
+
+- **Kbd** and **Table** have documentation pages, and are in the component list. Table was already installed with Data
+  Table.
+- **Avatar:** `Avatar.Group` overlaps avatars at one size and counts the ones that don't fit.
+- **Progress:** `Progress.Circle` shows the same value as a ring.
+
+Existing props and defaults are unchanged.
+
+### Licensing
+
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) records the shadows, radii and type scale that correspond to
+  AlignUI's MIT-licensed Next.js starter. The styles that contain them carry its notice as a comment. No value changed.
+
+### Updating an existing project
+
+```bash
+npx ck-ui-cli@latest add avatar progress
+npx ck-ui-cli@latest init
+```
+
+`init` adds the notice to your CK-UI styles if you haven't edited them.
+
 ## 2026-11-05 — Calendar and Button Group compatibility fixes
 
 ### Fixed

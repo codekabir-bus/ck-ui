@@ -376,6 +376,17 @@
       ]
     },
     {
+      "name": "kbd",
+      "title": "Kbd",
+      "file": "kbd.tsx",
+      "docs": "https://www.ck-ui.com/docs/components/kbd",
+      "listed": true,
+      "dependencies": [
+        "@radix-ui/react-slot@^1.1.2"
+      ],
+      "registryDependencies": []
+    },
+    {
       "name": "label",
       "title": "Label",
       "file": "Label.tsx",
@@ -623,8 +634,8 @@
       "name": "table",
       "title": "Table",
       "file": "Table.tsx",
-      "docs": null,
-      "listed": false,
+      "docs": "https://www.ck-ui.com/docs/data-display/table",
+      "listed": true,
       "dependencies": [
         "@radix-ui/react-slot@^1.1.2",
         "react-icons@^5.4.0"

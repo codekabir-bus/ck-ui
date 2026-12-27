@@ -8,7 +8,7 @@
   "installed": {
     "app/globals.css#ck-ui": {
       "item": "setup",
-      "sha256": "c548e0242a2aeffbaf1f83e67d3be98a550be23ed99ae3895f873135562973f6"
+      "sha256": "b5159747a2303fb73b3a9cc9bec247868e6e51bd0fb754ccea5bf9fd43c35efd"
     },
     "components/ck-ui/Badge.tsx": {
       "item": "badge",

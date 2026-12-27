@@ -11,6 +11,7 @@ import { cn } from "./lib/utils";
  *     <Progress.Track><Progress.Indicator /></Progress.Track>
  *   </Progress.Root>
  * Without children Root renders the track and indicator; then name it with aria-label.
+ * Progress.Circle replaces the track and indicator with a ring; its children are centred inside it.
  * value null/undefined → indeterminate (no aria-valuenow). Values are clamped to [min, max].
  */
 
@@ -184,4 +185,60 @@ const Indicator = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivE
 });
 Indicator.displayName = "Progress.Indicator";
 
-export { Root, Label, Value, Track, Indicator };
+const strokeClasses: Record<ProgressColor, string> = {
+    primary: "stroke-primary-strong",
+    success: "stroke-success-strong",
+    warning: "stroke-warning-strong",
+    destructive: "stroke-destructive-strong",
+};
+
+const circleSizes: Record<ProgressSize, { diameter: number; strokeWidth: number; className: string }> = {
+    sm: { diameter: 40, strokeWidth: 4, className: "size-10" },
+    md: { diameter: 64, strokeWidth: 6, className: "size-16" },
+    lg: { diameter: 96, strokeWidth: 8, className: "size-24" },
+};
+
+/** Circular alternative to Track and Indicator. Children (such as Progress.Value) are centred in the ring. */
+const Circle = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, children, ...props }, ref) => {
+    const { value, percentage, color, size } = useProgress("Circle");
+    const { diameter, strokeWidth, className: sizeClass } = circleSizes[size];
+    const center = diameter / 2;
+    const radius = (diameter - strokeWidth) / 2;
+    // The round ends reach past the arc by half the stroke each. Counting them as part of the arc keeps its visible length
+    // equal to the value; otherwise 97% would already look closed.
+    const ends = (strokeWidth / (2 * Math.PI * radius)) * 100;
+    const visible = value === null ? 25 : percentage;
+    const arc = visible >= 100 ? 100 : Math.max(visible - ends, 0.01);
+    const state = value === null ? "indeterminate" : percentage >= 100 ? "complete" : "loading";
+
+    return (
+        <div ref={ref} data-state={state} className={cn("relative inline-flex shrink-0 items-center justify-center", sizeClass, className)} {...props}>
+            <svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox={`0 0 ${diameter} ${diameter}`}
+                fill="none"
+                // Reduced motion: a still quarter arc.
+                className={cn("absolute inset-0 size-full", value === null && "animate-spin motion-reduce:animate-none")}
+            >
+                <circle cx={center} cy={center} r={radius} strokeWidth={strokeWidth} className="stroke-foreground/[0.08]" />
+                {/* Starts at 12 o'clock and runs clockwise in both LTR and RTL, as clocks and dials do. */}
+                <circle
+                    cx={center}
+                    cy={center}
+                    r={radius}
+                    strokeWidth={strokeWidth}
+                    strokeLinecap="round"
+                    pathLength={100}
+                    strokeDasharray={`${arc.toFixed(2)} 100`}
+                    transform={`rotate(${(-90 + ends * 1.8).toFixed(2)} ${center} ${center})`}
+                    className={cn("transition-[stroke-dasharray,opacity] duration-slow ease-standard", strokeClasses[color], visible <= 0 && "opacity-0")}
+                />
+            </svg>
+            {children}
+        </div>
+    );
+});
+Circle.displayName = "Progress.Circle";
+
+export { Root, Label, Value, Track, Indicator, Circle };

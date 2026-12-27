@@ -169,4 +169,64 @@ const AvatarIndicator = React.forwardRef<HTMLDivElement, AvatarIndicatorProps>((
 });
 AvatarIndicator.displayName = "Avatar.Indicator";
 
-export { AvatarRoot as Root, AvatarImage as Image, AvatarText as Text, AvatarStatus as Status, AvatarIndicator as Indicator };
+// Set from the group on every avatar inside it (and on the counter), so the sizes always match. The overlap is small enough
+// to keep two initials readable (one at xs), and the logical margin mirrors it in right-to-left layouts.
+const GROUP_SIZE_CLASSES: Record<AvatarSize, { group: string; counter: string }> = {
+    xs: { group: "[&_[data-shape]]:size-6 [&>*+*]:-ms-1", counter: "size-label-xs" },
+    sm: { group: "[&_[data-shape]]:size-8 [&>*+*]:-ms-1", counter: "size-label-xs" },
+    md: { group: "[&_[data-shape]]:size-10 [&>*+*]:-ms-1.5", counter: "size-label-sm" },
+    lg: { group: "[&_[data-shape]]:size-14 [&>*+*]:-ms-2.5", counter: "size-label-md" },
+    xl: { group: "[&_[data-shape]]:size-20 [&>*+*]:-ms-4", counter: "size-label-lg" },
+};
+
+export interface AvatarGroupProps extends React.HTMLAttributes<HTMLDivElement> {
+    /** Size of every avatar in the group and of the counter. Replaces the avatars' own `size`. */
+    size?: AvatarSize;
+    /** Most avatars to show; the rest are counted ("+3"). Shows all of them when omitted. */
+    max?: number;
+    /** Number of people in the group, when it is larger than the number of avatars you pass. */
+    total?: number;
+    /** Shape of the counter; use the avatars' shape. */
+    shape?: AvatarShape;
+    /** What assistive technology reads instead of "+3". Default: "3 more". */
+    getOverflowLabel?: (count: number) => string;
+}
+
+/** Overlapping avatars with an optional counter. Name the group with `aria-label` or `aria-labelledby`. */
+const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
+    ({ size = "md", max, total, shape = "rounded", getOverflowLabel = (count) => `${count} more`, className, children, ...props }, ref) => {
+        const avatars = React.Children.toArray(children);
+        const shown = max !== undefined && Number.isFinite(max) ? avatars.slice(0, Math.max(0, Math.floor(max))) : avatars;
+        const people = total !== undefined && Number.isFinite(total) ? Math.max(Math.floor(total), avatars.length) : avatars.length;
+        const overflow = people - shown.length;
+        const sizes = GROUP_SIZE_CLASSES[size];
+
+        return (
+            <div
+                ref={ref}
+                role="group"
+                // The ring separates overlapping avatars: it takes the page colour, so set it to the colour behind the group.
+                className={cn("flex w-fit items-center [&_[data-shape]]:ring-2 [&_[data-shape]]:ring-background", sizes.group, className)}
+                {...props}
+            >
+                {shown}
+                {overflow > 0 && (
+                    <span
+                        data-shape={shape}
+                        className={cn(
+                            "relative inline-flex min-w-fit shrink-0 items-center justify-center bg-muted px-1 tabular-nums text-muted-foreground",
+                            shape === "square" ? "rounded-md" : "rounded-full",
+                            sizes.counter
+                        )}
+                    >
+                        <span aria-hidden="true">+{overflow}</span>
+                        <span className="sr-only">{getOverflowLabel(overflow)}</span>
+                    </span>
+                )}
+            </div>
+        );
+    }
+);
+AvatarGroup.displayName = "Avatar.Group";
+
+export { AvatarRoot as Root, AvatarImage as Image, AvatarText as Text, AvatarStatus as Status, AvatarIndicator as Indicator, AvatarGroup as Group };
